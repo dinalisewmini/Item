@@ -1,0 +1,217 @@
+Backend හදන්න
+Terminal:
+bashmkdir login-system
+cd login-system
+mkdir backend
+cd backend
+npm init -y
+npm install express mongoose cors dotenv bcryptjs
+
+backend/.env file:
+MONGO_URI=mongodb+srv://youruser:yourpass@cluster0.xxxxx.mongodb.net/logindb
+PORT=5000
+
+
+MONGO_URI=mongodb://it24103140_db_user:CMSDlo2026@ac-uihqloz-shard-00-00.npgdoyl.mongodb.net:27017,ac-uihqloz-shard-00-01.npgdoyl.mongodb.net:27017,ac-uihqloz-shard-00-02.npgdoyl.mongodb.net:27017/ItemDB?ssl=true&replicaSet=atlas-enqf6r-shard-0&authSource=admin
+PORT=5000
+
+Backend run කරන්න:
+bashnode server.js
+
+GitHub Upload
+bashcd login-system
+git init
+git add .
+git commit -m "Login system complete"
+git remote add origin https://github.com/yourusername/login-system.git
+git push -u origin main
+
+Frontend Deploy - Vercel
+
+Railway - Backend Deploy
+ https://railway.app - GitHub account එකෙන් login කරන්න
+Steps:
+
+"New Project" click කරන්න
+"Deploy from GitHub repo" click කරන්න
+login-system repo select කරන්න
+"Add service" → "GitHub Repo"
+
+Settings:
+
+Root Directory: backend
+Start Command: node server.js
+
+Environment Variables:
+
+PORT = 5000
+
+backend API update - 
+const API = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || "http://item-manager-production-ab63.up.railway.app/api",
+});
+
+Railway URL එක ගන්න:Settings → Networking → Public Domain එක copy කරන්න
+
+
+
+MERN Item Manager - Lab Test Guide
+Step-by-Step Complete Guide | WMT Lab Test 2hrs
+1. Project Structure
+Create the following folder structure:
+
+WMT_LabTest_Project/
+├── backend/
+│   ├── controllers/
+│   ├── models/
+│   ├── routes/
+│   ├── .env
+│   ├── .gitignore
+│   └── server.js
+└── frontend/
+    ├── src/
+    ├── .env
+    ├── .gitignore
+    └── index.html
+
+2. .gitignore Files
+⚠️  Create .gitignore FIRST before git init - prevents .env and node_modules being uploaded!
+
+backend/.gitignore
+node_modules/
+.env
+*.log
+
+frontend/.gitignore
+node_modules/
+.env
+dist/
+*.log
+
+3. Backend Setup
+Step 1 - PowerShell Commands
+cd D:\WMT_LabTest_Project\backend
+npm install express mongoose cors dotenv
+
+Step 2 - backend/.env
+MONGO_URI=mongodb+srv://user:pass@cluster0.xxxx.mongodb.net/itemDB
+PORT=5000
+
+⚠️  If SRV connection fails, use direct connection string from MongoDB Atlas (3.6 or earlier driver).
+
+Step 3 - models/Item.js  (Add NEW fields here!)
+import mongoose from "mongoose";
+const itemSchema = new mongoose.Schema({
+  name:        { type: String, required: true },
+  description: { type: String, required: true },
+  price:       { type: Number, required: true },
+  category:    { type: String, required: true },  // NEW FIELD
+  inStock:     { type: Boolean, default: true },  // NEW FIELD
+}, { timestamps: true });
+export default mongoose.model("Item", itemSchema);
+
+Step 4 - controllers/itemController.js
+import Item from "../models/Item.js";
+
+export const getItems    = async (req, res) => { res.json(await Item.find()); };
+export const createItem  = async (req, res) => { res.status(201).json(await new Item(req.body).save()); };
+export const updateItem  = async (req, res) => { res.json(await Item.findByIdAndUpdate(req.params.id, req.body, { new: true })); };
+export const deleteItem  = async (req, res) => { await Item.findByIdAndDelete(req.params.id); res.json({ message: 'Deleted' }); };
+
+Step 5 - routes/itemRoutes.js
+import express from "express";
+import { getItems, createItem, updateItem, deleteItem } from "../controllers/itemController.js";
+const router = express.Router();
+router.get("/", getItems);
+router.post("/", createItem);
+router.put("/:id", updateItem);
+router.delete("/:id", deleteItem);
+export default router;
+
+Step 6 - Run Backend
+node server.js
+Expected: MongoDB connected  |  Server running on port 5000
+
+4. Frontend Setup (React + Vite)
+Step 1 - Create App
+cd D:\WMT_LabTest_Project
+npm create vite@latest frontend -- --template react
+cd frontend
+npm install
+npm install axios
+
+Step 2 - frontend/.env
+VITE_API_URL=http://localhost:5000
+
+Step 3 - src/App.jsx (Basic CRUD)
+const API = import.meta.env.VITE_API_URL
+// Use axios.get/post/put/delete with API + '/api/items'
+// Show items list with Add / Delete buttons
+// Form fields: name, description, price, category, inStock
+
+Step 4 - Run Frontend
+npm run dev
+Open: http://localhost:5173
+
+5. GitHub Upload
+First Time (run from WMT_LabTest_Project folder)
+git init
+git add .
+git commit -m "Initial commit"
+git branch -M main
+git remote add origin https://github.com/USERNAME/REPO.git
+git push -u origin main
+
+⚠️  If you see 'embedded repository' warning: git rm --cached frontend  then  Remove-Item -Recurse -Force frontend\.git
+
+After Changes
+git add .
+git commit -m "your message"
+git push
+
+6. Backend Deploy - Railway
+
+•	Go to https://railway.app → Login with GitHub
+•	New Project → Deploy from GitHub repo → Select repo
+•	Click service → Settings tab
+•	Root Directory: backend
+•	Start Command: node server.js
+•	Variables tab → Add: MONGO_URI and PORT=5000
+•	Settings → Networking → Generate Domain → Copy URL
+
+7. Frontend Deploy - Vercel
+
+•	Go to https://vercel.com → Login with GitHub
+•	Add New Project → Select repo → Import
+•	Root Directory: frontend
+•	Environment Variables: VITE_API_URL = https://your-railway-url.railway.app
+•	Click Deploy → Wait 2-3 min → Site is live!
+
+⚠️  After deploy, test login on Vercel URL. If 'Cannot connect to server', check VITE_API_URL is Railway URL not localhost.
+
+8. Lab Test Checklist
+
+1.	.gitignore files created (backend + frontend)
+2.	MongoDB Atlas connected and working
+3.	Item model with at least 2 new fields added
+4.	All CRUD API endpoints working (GET, POST, PUT, DELETE)
+5.	React frontend running on localhost:5173
+6.	Frontend connected to backend locally
+7.	Code pushed to public GitHub repository
+8.	Backend deployed on Railway with env variables
+9.	Frontend deployed on Vercel with VITE_API_URL set
+10.	Final live app tested - items can be added/deleted
+
+9. Common Errors & Fixes
+
+Error	Fix
+querySrv ECONNREFUSED	Use mobile hotspot OR change DNS to 8.8.8.8 in WiFi settings. Also try direct MongoDB connection string.
+Cannot connect to server	Update VITE_API_URL in Vercel env variables to Railway URL, then Redeploy.
+Module not found	Check file names match exactly (case sensitive). Run npm install.
+CORS error	Ensure app.use(cors()) is before all routes in server.js.
+Build failed on Railway	Set Root Directory to 'backend' in Railway Settings tab.
+Git embedded repo error	Run: git rm --cached frontend   then delete frontend/.git folder.
+URI option cannot be specified	Fix .env - move database name before '?' in connection string.
+
+
+Good Luck with your Lab Test! 🎉
